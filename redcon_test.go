@@ -584,6 +584,12 @@ func TestParse(t *testing.T) {
 	if string(cmd.Args[0]) != "A" {
 		t.Fatalf("expected '%v', got '%v'", "A", string(cmd.Args[0]))
 	}
+	// A bulk length near the maximum int value must not overflow the
+	// internal i+size+2 bounds calculation and panic.
+	_, err = Parse([]byte("*1\r\n$9223372036854775807\r\n"))
+	if err != errIncompleteCommand {
+		t.Fatalf("expected '%v', got '%v'", errIncompleteCommand, err)
+	}
 }
 
 func TestPubSub(t *testing.T) {

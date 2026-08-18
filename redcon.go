@@ -918,8 +918,10 @@ func (rd *Reader) readCommands(leftover *int) ([]Command, error) {
 									if !ok || size < 0 {
 										return nil, errInvalidBulkLength
 									}
-									if i+size+2 >= len(b) {
-										// not ready
+									if size >= len(b)-i-2 {
+										// not ready (written this way to avoid
+										// an integer overflow of i+size+2 when
+										// size is very large)
 										break outer2
 									}
 									if b[i+size+2] != '\n' ||
